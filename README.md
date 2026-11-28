@@ -9,8 +9,8 @@ direction**, wind speed and grass density.
 ## Features
 
 - **30,000 grass blades to start** (scalable to 260,000 with the density
-  slider), all drawn in a single `MultiMesh` call, so the whole field is one
-  draw call.
+  slider), split into a 6×6 grid of `MultiMesh` chunks that the renderer
+  frustum-culls — off-screen grass costs nothing.
 - **Realistic bending**: each blade bends along a circular arc (constant
   curvature) so it leans over without stretching, with per-blade random phase,
   stiffness, height, width, tilt and yaw.
@@ -26,6 +26,8 @@ direction**, wind speed and grass density.
 - **Controls panel** with sliders, live values, a rotating compass and
   one-click presets (Calm / Breeze / Windy / Storm).
 - **Free camera** to fly around the field.
+- **Easy on the GPU**: 1280×720 default window, 2× MSAA, capped shadow
+  distance and no grass shadow casting — with clear knobs to scale up.
 
 ## Running the demo
 
@@ -60,10 +62,10 @@ direction**, wind speed and grass density.
 ## How it works
 
 ```
-project.godot            Project config (Forward+, 4× MSAA)
+project.godot            Project config (Forward+, 720p, 2× MSAA)
 scenes/main.tscn         Entry scene (just a root node + script)
 scripts/main.gd          Builds sky, sun, ground, rocks; wires UI ↔ grass
-scripts/grass_field.gd   Builds the tapered blade mesh + the MultiMesh
+scripts/grass_field.gd   Blade mesh + chunked, frustum-culled MultiMeshes
 scripts/wind_ui.gd       The controls panel (sliders, presets, FPS)
 scripts/compass_control.gd  The little compass rose widget
 scripts/free_camera.gd   Fly camera
@@ -95,15 +97,30 @@ All look-and-feel constants live in two places:
 
 - `shaders/grass.gdshader` — blade colours (`color_base`, `color_tip`),
   colour variation, gust size/strength, bend angle scale.
-- `scripts/grass_field.gd` — field size, blade width/segments, height range,
-  patch noise thresholds, density limits.
+- `scripts/grass_field.gd` — field size, chunk size, blade
+  width/segments, height range, patch noise thresholds, density limits.
 
 ## Performance notes
 
-- The field is one draw call; cost is vertex-bound (~14 vertices per blade).
-- The demo starts light (30 k blades) so it loads fast; raise the **Grass
-  density** slider as far as your GPU allows — around 60–80 k still looks
-  convincing at ground level, and the ceiling is 260 k.
-- Shadows are disabled for the grass itself (they are expensive and grass
-  self-shadowing is barely visible at this scale); the ground and rocks still
-  cast and receive shadows.
+Tuned to start light and scale up:
+
+- **Chunked, culled grass**: the field is split into 6×6 m chunks, each its
+  own `MultiMesh` with its own AABB, so the renderer frustum-culls chunks
+  outside the view — looking away from the field or along the horizon skips
+  most of the vertex work. A full field is at most 36 draw calls.
+- **Resolution**: the window starts at 1280×720 with 2× MSAA — the biggest
+  levers on fragment cost. Raise them in `project.godot`
+  (`display/window/size/viewport_width/height` and
+  `rendering/anti_aliasing/quality/msaa_3d`; `0`=off, `1`=2×, `2`=4×).
+- **Render scale**: for more headroom, set `rendering/scaling_3d/scale`
+  (e.g. `0.75`) to render the 3D view at lower resolution and upscale,
+  while the UI stays sharp.
+- **Shadows**: grass never casts shadows (expensive and barely visible at
+  this scale); the sun's shadow distance is capped at 70 m so only nearby
+  ground and rocks are shadowed.
+- **Density**: the demo starts at 30 k blades — raise the **Grass density**
+  slider as far as your GPU allows (ceiling 260 k). Blades are ~14
+  vertices each, so cost is vertex-bound and scales roughly linearly with
+  density.
+- The FPS counter (bottom-left) updates twice a second so you can compare
+  settings directly.

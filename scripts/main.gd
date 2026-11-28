@@ -64,7 +64,7 @@ func _setup_sun() -> void:
 	sun.light_energy = 1.35
 	sun.light_color = Color(1.0, 0.96, 0.86)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 150.0
+	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
 
 

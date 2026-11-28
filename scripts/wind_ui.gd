@@ -27,6 +27,7 @@ var _status: Label
 var _compass: WindCompass
 var _fps_label: Label
 var _density_timer: Timer
+var _fps_accum := 0.0
 
 
 func _ready() -> void:
@@ -41,8 +42,12 @@ func emit_initial() -> void:
 	_emit_density()
 
 
-func _process(_delta: float) -> void:
-	if _fps_label != null:
+func _process(delta: float) -> void:
+	# Refresh the FPS readout twice a second — changing label text every
+	# frame would force a canvas redraw for no benefit.
+	_fps_accum += delta
+	if _fps_accum >= 0.5 and _fps_label != null:
+		_fps_accum = 0.0
 		_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
