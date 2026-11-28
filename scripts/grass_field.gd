@@ -10,8 +10,8 @@ extends Node3D
 const SHADER_PATH := "res://shaders/grass.gdshader"
 
 const FIELD_SIZE := 48.0
-const DEFAULT_DENSITY := 140000
-const MIN_DENSITY := 40000
+const DEFAULT_DENSITY := 30000
+const MIN_DENSITY := 10000
 const MAX_DENSITY := 260000
 
 const BLADE_SEGMENTS := 6

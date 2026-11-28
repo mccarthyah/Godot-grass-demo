@@ -8,8 +8,9 @@ direction**, wind speed and grass density.
 
 ## Features
 
-- **~140,000 grass blades** drawn in a single `MultiMesh` call, so the whole
-  field is one draw call.
+- **30,000 grass blades to start** (scalable to 260,000 with the density
+  slider), all drawn in a single `MultiMesh` call, so the whole field is one
+  draw call.
 - **Realistic bending**: each blade bends along a circular arc (constant
   curvature) so it leans over without stretching, with per-blade random phase,
   stiffness, height, width, tilt and yaw.
@@ -41,7 +42,7 @@ direction**, wind speed and grass density.
 | **Wind strength**| 0 % (still) → 100 % (storm-force bend)                    |
 | **Wind direction**| Compass bearing the wind blows *toward*: 0° = north, 90° = east |
 | **Wind speed**   | How fast gusts travel and blades flutter (0 → 3×)         |
-| **Grass density**| Number of blades (40 k → 260 k; rebuilds the field)       |
+| **Grass density**| Number of blades (10 k → 260 k; rebuilds the field)       |
 | **Presets**      | Calm / Breeze / Windy / Storm — one-click combinations    |
 
 ### Camera
@@ -100,8 +101,9 @@ All look-and-feel constants live in two places:
 ## Performance notes
 
 - The field is one draw call; cost is vertex-bound (~14 vertices per blade).
-- If you are on a weaker GPU, lower the **Grass density** slider — around
-  60–80 k blades still looks convincing at ground level.
+- The demo starts light (30 k blades) so it loads fast; raise the **Grass
+  density** slider as far as your GPU allows — around 60–80 k still looks
+  convincing at ground level, and the ceiling is 260 k.
 - Shadows are disabled for the grass itself (they are expensive and grass
   self-shadowing is barely visible at this scale); the ground and rocks still
   cast and receive shadows.

@@ -13,7 +13,7 @@ const PRESETS := [
 	{"label": "Storm", "strength": 0.9, "speed": 2.4},
 ]
 
-const DEFAULT_DENSITY := 140000.0
+const DEFAULT_DENSITY := 30000.0
 
 var _strength_slider: HSlider
 var _bearing_slider: HSlider
@@ -119,7 +119,7 @@ func _build_ui() -> void:
 	col.add_child(speed_row["row"])
 
 	# --- Grass density ---
-	var density_row := _make_slider_row("Grass density", 40000.0, 260000.0, 5000.0, DEFAULT_DENSITY)
+	var density_row := _make_slider_row("Grass density", 10000.0, 260000.0, 5000.0, DEFAULT_DENSITY)
 	_density_slider = density_row["slider"]
 	_density_value = density_row["value_label"]
 	_density_slider.value_changed.connect(_on_density_slider_changed)
