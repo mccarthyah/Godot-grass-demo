@@ -41,7 +41,7 @@ func _setup_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
-	env.reflected_light_source = Environment.REFLECTED_SOURCE_SKY
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.64, 0.71, 0.79)
